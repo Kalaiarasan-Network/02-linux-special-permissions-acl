@@ -1,0 +1,79 @@
+[kalaiarasan@Kalaimillionaire ~]$ su -
+Password: 
+[root@Kalaimillionaire ~]# mkdir -p /securitylab
+[root@Kalaimillionaire ~]# touch /securitylab/{file1,file2,script.sh}
+[root@Kalaimillionaire ~]# tree /securitylab/
+/securitylab/
+├── file1
+├── file2
+└── script.sh
+
+0 directories, 3 files
+[root@Kalaimillionaire ~]# mkdir /securitylab/shared
+[root@Kalaimillionaire ~]# for i in employee1 employee2 intern1; do useradd $i; done
+[root@Kalaimillionaire ~]# id employee1
+uid=1001(employee1) gid=1001(employee1) groups=1001(employee1)
+[root@Kalaimillionaire ~]# id employee2
+uid=1002(employee2) gid=1002(employee2) groups=1002(employee2)
+[root@Kalaimillionaire ~]# id intern1 
+uid=1003(intern1) gid=1003(intern1) groups=1003(intern1)
+[root@Kalaimillionaire ~]# tree /securitylab/
+/securitylab/
+├── file1
+├── file2
+├── script.sh
+└── shared
+
+1 directory, 3 files
+[root@Kalaimillionaire ~]# ls -l /securitylab/s
+script.sh  shared/    
+[root@Kalaimillionaire ~]# ls -l /securitylab/script.sh 
+-rw-r--r--. 1 root root 0 Jul 20 13:29 /securitylab/script.sh
+[root@Kalaimillionaire ~]# chmod 755 /securitylab/script.sh 
+[root@Kalaimillionaire ~]# ls -l /securitylab/script.sh 
+-rwxr-xr-x. 1 root root 0 Jul 20 13:29 /securitylab/script.sh
+[root@Kalaimillionaire ~]# chmod u+s /securitylab/script.sh 
+[root@Kalaimillionaire ~]# ls -l /securitylab/script.sh 
+-rwsr-xr-x. 1 root root 0 Jul 20 13:29 /securitylab/script.sh
+[root@Kalaimillionaire ~]# groupadd developers
+[root@Kalaimillionaire ~]# chown root:developers /securitylab/shared/
+[root@Kalaimillionaire ~]# chmod 2775 /securitylab/shared/
+[root@Kalaimillionaire ~]# ls -ld /securitylab/shared/
+drwxrwsr-x. 2 root developers 6 Jul 20 13:30 /securitylab/shared/
+[root@Kalaimillionaire ~]# touch /securitylab/shared/testfile
+[root@Kalaimillionaire ~]# ls -l /securitylab/shared/
+total 0
+-rw-r--r--. 1 root developers 0 Jul 20 13:35 testfile
+[root@Kalaimillionaire ~]# mkdir /securitylab/public
+[root@Kalaimillionaire ~]# chmod 1777 /securitylab/public/
+[root@Kalaimillionaire ~]# ls -ld /securitylab/public/
+drwxrwxrwt. 2 root root 6 Jul 20 13:37 /securitylab/public/
+[root@Kalaimillionaire ~]# touch /securitylab/public/file1
+[root@Kalaimillionaire ~]# ls -l /securitylab/public/
+total 0
+-rw-r--r--. 1 root root 0 Jul 20 13:37 file1
+[root@Kalaimillionaire ~]# setfacl -m u:intern1:r /securitylab/file1
+[root@Kalaimillionaire ~]# getfacl /securitylab/file1
+getfacl: Removing leading '/' from absolute path names
+# file: securitylab/file1
+# owner: root
+# group: root
+user::rw-
+user:intern1:r--
+group::r--
+mask::r--
+other::r--
+
+[root@Kalaimillionaire ~]# tree /securitylab/
+/securitylab/
+├── file1
+├── file2
+├── public
+│   └── file1
+├── script.sh
+└── shared
+    └── testfile
+
+2 directories, 5 files
+[root@Kalaimillionaire ~]# 
+
